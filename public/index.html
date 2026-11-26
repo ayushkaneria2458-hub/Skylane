@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLane — Flight Reservation</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c59b48' stroke-width='2'><path d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/></svg>">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand" onclick="navigateTo('home')">
+      <div class="nav-brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+        </svg>
+      </div>
+      <h1 class="brand-text">SkyLane</h1>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link active" onclick="navigateTo('home')" data-page="home">Home</a>
+      <a class="nav-link" onclick="navigateTo('search-results')" data-page="search-results">Flights</a>
+      <a class="nav-link" onclick="navigateTo('my-bookings')" data-page="my-bookings">My Bookings</a>
+      <a class="nav-link" onclick="navigateTo('check-booking')" data-page="check-booking">Check Status</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn btn-ghost" onclick="showModal('loginModal')">Sign in</button>
+      <button class="btn btn-primary" onclick="showModal('registerModal')">Create account</button>
+    </div>
+    <div class="nav-auth" id="navUser" style="display:none;">
+      <div class="user-menu" onclick="navigateTo('my-bookings')">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <span class="user-name" id="userName">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="hideModal('loginModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2>Sign in to SkyLane</h2>
+      <p>Access your itineraries and passenger profiles</p>
+
+      <div class="demo-login-box">
+        <span>admin@skyway.com</span>
+        <button type="button" class="btn-demo-fill" onclick="fillDemoCredentials()">Fill demo</button>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group dark-label" style="margin-bottom: 12px;">
+          <label>Email address</label>
+          <input type="email" class="form-control light" id="loginEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group dark-label" style="margin-bottom: 16px;">
+          <label>Password</label>
+          <input type="password" class="form-control light" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">Sign in</button>
+        <button type="button" class="btn btn-ghost btn-block" style="margin-top: 8px;" onclick="continueAsGuest()">Continue as guest</button>
+      </form>
+      <div class="auth-switch">
+        Do not have an account? <a onclick="hideModal('loginModal'); showModal('registerModal')">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal">
+      <button class="modal-close" onclick="hideModal('registerModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2>Create an account</h2>
+      <p>Register for express checkout and saved tickets</p>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-row">
+          <div class="form-group dark-label">
+            <label>First name</label>
+            <input type="text" class="form-control light" id="regFirstName" placeholder="John" required>
+          </div>
+          <div class="form-group dark-label">
+            <label>Last name</label>
+            <input type="text" class="form-control light" id="regLastName" placeholder="Doe" required>
+          </div>
+        </div>
+        <div class="form-group dark-label" style="margin-bottom: 12px;">
+          <label>Email address</label>
+          <input type="email" class="form-control light" id="regEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group dark-label" style="margin-bottom: 12px;">
+          <label>Phone number</label>
+          <input type="tel" class="form-control light" id="regPhone" placeholder="+91 9876543210">
+        </div>
+        <div class="form-group dark-label" style="margin-bottom: 16px;">
+          <label>Password</label>
+          <input type="password" class="form-control light" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">Create account</button>
+      </form>
+      <div class="auth-switch">
+        Already have an account? <a onclick="hideModal('registerModal'); showModal('loginModal')">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Airplane Seat Selection Modal -->
+  <div class="modal-overlay" id="seatModal">
+    <div class="modal" style="max-width: 540px; max-height: 90vh; overflow-y: auto;">
+      <button class="modal-close" onclick="hideModal('seatModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2>Select your seat</h2>
+      <p id="seatModalSubtitle">Choose preferred seating for each passenger</p>
+
+      <div class="seat-map-wrapper">
+        <div class="airplane-fuselage">
+          <div class="cockpit-view">
+            <span class="cockpit-text">Flight Deck / Forward</span>
+          </div>
+
+          <div class="cabin-section-title">First and Business Class</div>
+          <div id="firstClassSeats"></div>
+
+          <div class="cabin-section-title">Economy Cabin</div>
+          <div id="economyClassSeats"></div>
+        </div>
+
+        <div class="seat-legend">
+          <div class="legend-item"><div class="legend-swatch avail"></div> Available</div>
+          <div class="legend-item"><div class="legend-swatch sel"></div> Selected</div>
+          <div class="legend-item"><div class="legend-swatch occ"></div> Occupied</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Selected:</span>
+          <span id="selectedSeatsLabel" style="color: var(--accent); font-weight: 600; margin-left: 6px; font-family: var(--font-mono);">Auto-assigned</span>
+        </div>
+        <button class="btn btn-primary" onclick="confirmSeatSelection()">Confirm selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boarding Pass Ticket Modal -->
+  <div class="modal-overlay" id="boardingPassModal">
+    <div class="modal" style="max-width: 720px; max-height: 95vh; overflow-y: auto;">
+      <button class="modal-close" onclick="hideModal('boardingPassModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div id="boardingPassContainer"></div>
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn btn-primary" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          Print boarding pass
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOME PAGE ============ -->
+  <div class="page active" id="page-home">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">Global Flight Network</div>
+        <h2>Flights across continents and cities.</h2>
+        <p>Scheduled departures, live seat availability, and confirmed ticketing with premier international carriers.</p>
+        
+        <!-- Search Box -->
+        <div class="search-box">
+          <div class="search-tabs">
+            <button class="search-tab active" onclick="setTripType('oneway', this)">One way</button>
+            <button class="search-tab" onclick="setTripType('roundtrip', this)">Round trip</button>
+          </div>
+          <form class="search-form" onsubmit="searchFlights(event)">
+            <div class="form-group">
+              <label>Origin</label>
+              <select class="form-control" id="searchOrigin" required>
+                <option value="">Select origin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Destination</label>
+              <select class="form-control" id="searchDestination" required>
+                <option value="">Select destination</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Departure</label>
+              <input type="date" class="form-control" id="searchDate" required>
+            </div>
+            <div class="form-group" id="returnDateGroup" style="display:none;">
+              <label>Return</label>
+              <input type="date" class="form-control" id="searchReturnDate">
+            </div>
+            <div class="form-group">
+              <label>Passengers</label>
+              <select class="form-control" id="searchPassengers">
+                <option value="1">1 Passenger</option>
+                <option value="2">2 Passengers</option>
+                <option value="3">3 Passengers</option>
+                <option value="4">4 Passengers</option>
+                <option value="5">5 Passengers</option>
+                <option value="6">6 Passengers</option>
+              </select>
+            </div>
+            <button type="submit" class="search-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Search flights
+            </button>
+          </form>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-strip">
+          <div class="stat-item">
+            <div class="stat-number">500+</div>
+            <div class="stat-label">Destinations</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">1,150+</div>
+            <div class="stat-label">Daily flights</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">98.4%</div>
+            <div class="stat-label">On-time departure</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">24 / 7</div>
+            <div class="stat-label">Concierge support</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Designed for seamless air travel</h2>
+        <p>A quiet, predictable booking experience with transparent fares and confirmed seat assignments</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <h3>Transparent pricing</h3>
+          <p>Every fare includes taxes, surcharges, and baggage allowances clearly itemized before checkout.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+          </div>
+          <h3>Instant ticketing</h3>
+          <p>Confirmed e-tickets and printable boarding passes generated in real time with unique locator codes.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Verified seating</h3>
+          <p>Interactive aircraft seat map lets you preview legroom, window, and aisle configurations across cabins.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>Flexible management</h3>
+          <p>Lookup any booking reference without an account. Cancel and restore seats with one click.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Routes -->
+    <section class="section" style="padding-top: 0;">
+      <div class="section-header">
+        <h2>Popular routes</h2>
+        <p>Frequent non-stop connections between major metropolitan hubs</p>
+      </div>
+      <div class="routes-grid" id="popularRoutes">
+        <div class="route-card" onclick="quickSearch('DEL', 'BOM')">
+          <div class="route-header-strip">
+            <span class="route-codes">DEL → BOM</span>
+            <span class="route-price-tag">From ₹4,500</span>
+          </div>
+          <div class="route-body">
+            <div class="route-cities">Delhi to Mumbai</div>
+            <div class="route-meta">2h 10m · 12 daily flights</div>
+          </div>
+        </div>
+        <div class="route-card" onclick="quickSearch('DEL', 'DXB')">
+          <div class="route-header-strip">
+            <span class="route-codes">DEL → DXB</span>
+            <span class="route-price-tag">From ₹15,000</span>
+          </div>
+          <div class="route-body">
+            <div class="route-cities">Delhi to Dubai</div>
+            <div class="route-meta">3h 45m · 8 daily flights</div>
+          </div>
+        </div>
+        <div class="route-card" onclick="quickSearch('DEL', 'LHR')">
+          <div class="route-header-strip">
+            <span class="route-codes">DEL → LHR</span>
+            <span class="route-price-tag">From ₹35,000</span>
+          </div>
+          <div class="route-body">
+            <div class="route-cities">Delhi to London</div>
+            <div class="route-meta">9h 00m · Direct connections</div>
+          </div>
+        </div>
+        <div class="route-card" onclick="quickSearch('BOM', 'BLR')">
+          <div class="route-header-strip">
+            <span class="route-codes">BOM → BLR</span>
+            <span class="route-price-tag">From ₹3,800</span>
+          </div>
+          <div class="route-body">
+            <div class="route-cities">Mumbai to Bangalore</div>
+            <div class="route-meta">1h 45m · Hourly service</div>
+          </div>
+        </div>
+        <div class="route-card" onclick="quickSearch('DEL', 'JFK')">
+          <div class="route-header-strip">
+            <span class="route-codes">DEL → JFK</span>
+            <span class="route-price-tag">From ₹52,000</span>
+          </div>
+          <div class="route-body">
+            <div class="route-cities">Delhi to New York</div>
+            <div class="route-meta">15h 30m · Boeing 777 / 787</div>
+          </div>
+        </div>
+        <div class="route-card" onclick="quickSearch('BLR', 'SIN')">
+          <div class="route-header-strip">
+            <span class="route-codes">BLR → SIN</span>
+            <span class="route-price-tag">From ₹14,000</span>
+          </div>
+          <div class="route-body">
+            <div class="route-cities">Bangalore to Singapore</div>
+            <div class="route-meta">4h 30m · Daily non-stop</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3 class="brand-text">SkyLane</h3>
+          <p>Scheduled aviation reservation system. Direct airline ticketing with confirmed seat selection.</p>
+        </div>
+        <div>
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="#" onclick="navigateTo('home')">Home</a></li>
+            <li><a href="#" onclick="navigateTo('search-results')">Search Flights</a></li>
+            <li><a href="#" onclick="navigateTo('my-bookings')">My Bookings</a></li>
+            <li><a href="#" onclick="navigateTo('check-booking')">Check Status</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Support</a></li>
+            <li><a href="#">Baggage Guidelines</a></li>
+            <li><a href="#">Fare Conditions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Carriage</a></li>
+            <li><a href="#">Security Standards</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SkyLane Airlines Reservation System. All rights reserved.</span>
+        <span>Aviation Registry v2.4</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============ SEARCH RESULTS PAGE ============ -->
+  <div class="page" id="page-search-results">
+    <div class="page-hero">
+      <h2>Scheduled flights</h2>
+      <p id="searchSummary">Enter route parameters above to view available flights</p>
+    </div>
+    <div class="page-content">
+      <!-- Inline Search Bar -->
+      <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 20px; border: 1px solid var(--border-medium); margin-bottom: 24px;">
+        <form class="search-form" onsubmit="searchFlights(event)">
+          <div class="form-group dark-label">
+            <label>Origin</label>
+            <select class="form-control light" id="searchOrigin2" required></select>
+          </div>
+          <div class="form-group dark-label">
+            <label>Destination</label>
+            <select class="form-control light" id="searchDestination2" required></select>
+          </div>
+          <div class="form-group dark-label">
+            <label>Departure</label>
+            <input type="date" class="form-control light" id="searchDate2" required>
+          </div>
+          <div class="form-group dark-label">
+            <label>Passengers</label>
+            <select class="form-control light" id="searchPassengers2">
+              <option value="1">1 Passenger</option>
+              <option value="2">2 Passengers</option>
+              <option value="3">3 Passengers</option>
+              <option value="4">4 Passengers</option>
+              <option value="5">5 Passengers</option>
+              <option value="6">6 Passengers</option>
+            </select>
+          </div>
+          <button type="submit" class="search-btn">Update search</button>
+        </form>
+      </div>
+
+      <!-- Results Header & Sort -->
+      <div class="results-header" id="resultsHeader" style="display:none;">
+        <div class="results-count" id="resultsCount"></div>
+        <div class="sort-controls">
+          <label>Sort by:</label>
+          <select class="sort-select" id="sortSelect" onchange="resortFlights()">
+            <option value="price">Lowest fare</option>
+            <option value="price_desc">Highest fare</option>
+            <option value="duration">Shortest duration</option>
+            <option value="departure">Earliest departure</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="flightResults">
+        <div class="empty-state">
+          <h3>Search for flights</h3>
+          <p>Select your origin, destination, and travel date above to view available flights</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BOOKING PAGE ============ -->
+  <div class="page" id="page-booking">
+    <div class="page-hero">
+      <h2>Complete itinerary reservation</h2>
+      <p>Confirm passenger details and cabin tier</p>
+    </div>
+    <div class="page-content">
+      <div class="booking-container" id="bookingContainer"></div>
+    </div>
+  </div>
+
+  <!-- ============ CONFIRMATION PAGE ============ -->
+  <div class="page" id="page-confirmation">
+    <div class="page-hero">
+      <h2>Reservation confirmed</h2>
+      <p>Your electronic itinerary and passenger receipt have been issued</p>
+    </div>
+    <div class="page-content" id="confirmationContent"></div>
+  </div>
+
+  <!-- ============ MY BOOKINGS PAGE ============ -->
+  <div class="page" id="page-my-bookings">
+    <div class="page-hero">
+      <h2>My reservations</h2>
+      <p>Active and past flight bookings associated with your profile</p>
+    </div>
+    <div class="page-content">
+      <div id="myBookingsList">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading reservations...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHECK BOOKING PAGE ============ -->
+  <div class="page" id="page-check-booking">
+    <div class="page-hero">
+      <h2>Verify booking status</h2>
+      <p>Look up any reservation using your six-character reference code</p>
+    </div>
+    <div class="page-content">
+      <div class="check-booking-box">
+        <h3>Enter reference code</h3>
+        <p>Found on your ticket confirmation starting with SW</p>
+        <form onsubmit="checkBooking(event)">
+          <div class="form-group dark-label" style="margin-bottom: 16px;">
+            <label>Reference code</label>
+            <input type="text" class="form-control light" id="checkBookingRef" placeholder="SW123456" required style="text-transform: uppercase; font-family: var(--font-mono); font-size: 1.15rem; text-align: center; letter-spacing: 0.12em;">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Lookup reservation</button>
+        </form>
+      </div>
+      <div id="checkBookingResult"></div>
+    </div>
+  </div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
