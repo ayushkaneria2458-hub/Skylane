@@ -141,6 +141,7 @@ function seedData() {
   // Seed Airports
   const airports = [
     { id: uuidv4(), name: 'Indira Gandhi International', city: 'New Delhi', country: 'India', code: 'DEL', timezone: 'Asia/Kolkata' },
+    { id: uuidv4(), name: 'Ozar Airport', city: 'Nashik', country: 'India', code: 'ISK', timezone: 'Asia/Kolkata' },
     { id: uuidv4(), name: 'Chhatrapati Shivaji Maharaj International', city: 'Mumbai', country: 'India', code: 'BOM', timezone: 'Asia/Kolkata' },
     { id: uuidv4(), name: 'Kempegowda International', city: 'Bangalore', country: 'India', code: 'BLR', timezone: 'Asia/Kolkata' },
     { id: uuidv4(), name: 'John F. Kennedy International', city: 'New York', country: 'USA', code: 'JFK', timezone: 'America/New_York' },
@@ -171,6 +172,9 @@ function seedData() {
   `);
 
   const routes = [
+    { from: 'DEL', to: 'ISK', duration: 110, basePrice: 3800 },
+    { from: 'ISK', to: 'DEL', duration: 110, basePrice: 3800 },
+    { from: 'BOM', to: 'ISK', duration: 50, basePrice: 2400 },
     { from: 'DEL', to: 'BOM', duration: 130, basePrice: 4500 },
     { from: 'DEL', to: 'BLR', duration: 165, basePrice: 5200 },
     { from: 'BOM', to: 'DEL', duration: 130, basePrice: 4500 },

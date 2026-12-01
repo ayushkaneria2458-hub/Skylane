@@ -11,6 +11,7 @@ let userSelectedSeats = [];
 // Realistic fallback airports
 const DEFAULT_AIRPORTS = [
   { code: 'DEL', name: 'Indira Gandhi International Airport', city: 'New Delhi', country: 'India' },
+  { code: 'ISK', name: 'Ozar Airport', city: 'Nashik', country: 'India' },
   { code: 'BOM', name: 'Chhatrapati Shivaji Maharaj International', city: 'Mumbai', country: 'India' },
   { code: 'BLR', name: 'Kempegowda International Airport', city: 'Bangalore', country: 'India' },
   { code: 'DXB', name: 'Dubai International Airport', city: 'Dubai', country: 'UAE' },
@@ -52,12 +53,71 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function setTripType(type, btn) {
   tripType = type;
-  document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.trip-pill, .search-tab').forEach(t => t.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  
+  const returnSegment = document.getElementById('returnSegment');
+  const returnInput = document.getElementById('searchReturnDate');
+  const returnPlaceholder = document.getElementById('returnPlaceholder');
   const returnGroup = document.getElementById('returnDateGroup');
-  if (returnGroup) {
-    returnGroup.style.display = type === 'roundtrip' ? 'block' : 'none';
+  
+  if (type === 'roundtrip') {
+    if (returnSegment) returnSegment.classList.remove('is-disabled');
+    if (returnInput) {
+      returnInput.style.display = 'block';
+      returnInput.focus();
+    }
+    if (returnPlaceholder) returnPlaceholder.style.display = 'none';
+    if (returnGroup) returnGroup.style.display = 'block';
+  } else {
+    if (returnSegment) returnSegment.classList.add('is-disabled');
+    if (returnInput) returnInput.style.display = 'none';
+    if (returnPlaceholder) returnPlaceholder.style.display = 'block';
+    if (returnGroup) returnGroup.style.display = 'none';
   }
+}
+
+function handleReturnClick() {
+  if (tripType === 'oneway') {
+    const roundBtn = document.querySelectorAll('.trip-pill')[1] || document.querySelectorAll('.search-tab')[1];
+    setTripType('roundtrip', roundBtn);
+  }
+}
+
+function swapAirports() {
+  const orig = document.getElementById('searchOrigin');
+  const dest = document.getElementById('searchDestination');
+  if (orig && dest) {
+    const temp = orig.value;
+    orig.value = dest.value;
+    dest.value = temp;
+
+    const btn = document.getElementById('swapAirportsBtn');
+    if (btn) {
+      btn.classList.add('rotating');
+      setTimeout(() => btn.classList.remove('rotating'), 250);
+    }
+  }
+}
+
+let activeSpecialFare = null;
+function selectSpecialFare(type, btn) {
+  if (activeSpecialFare === type) {
+    activeSpecialFare = null;
+    btn.classList.remove('active');
+    showToast('Special fare filter cleared', 'info');
+    return;
+  }
+  activeSpecialFare = type;
+  document.querySelectorAll('.fare-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const fareLabels = {
+    student: 'Student concession applied (up to 15% fare benefit & extra baggage)',
+    senior: 'Senior Citizen concession verified',
+    armed_forces: 'Armed Forces special fare applied',
+    doctors_nurses: 'Medical Personnel concession applied'
+  };
+  showToast(fareLabels[type] || 'Special fare category selected', 'info');
 }
 
 function setMinDate() {
@@ -271,11 +331,21 @@ function populateAirportSelects(list) {
     list.forEach(a => {
       const opt = document.createElement('option');
       opt.value = a.code;
-      opt.textContent = `${a.city} (${a.code})`;
+      opt.textContent = `${a.code} - ${a.city}`;
       opt.title = `${a.name}, ${a.country}`;
       sel.appendChild(opt);
     });
-    if (currentVal) sel.value = currentVal;
+    if (currentVal) {
+      sel.value = currentVal;
+    } else if (id === 'searchOrigin' && list.some(a => a.code === 'DEL')) {
+      sel.value = 'DEL';
+    } else if (id === 'searchDestination' && list.some(a => a.code === 'ISK')) {
+      sel.value = 'ISK';
+    } else if (id === 'searchOrigin2' && list.some(a => a.code === 'DEL')) {
+      sel.value = 'DEL';
+    } else if (id === 'searchDestination2' && list.some(a => a.code === 'BOM')) {
+      sel.value = 'BOM';
+    }
   });
 }
 
